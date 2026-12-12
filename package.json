@@ -1,0 +1,17 @@
+{
+  "name": "tappeto",
+  "private": true,
+  "description": "A pad synth in plain JavaScript, as a tracker device, running in an AudioWorklet or in Node.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./device": "./src/device.js"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "demo": "node tools/serve.mjs 8149"
+  },
+  "author": "MindContact | Roberto Luttino",
+  "engines": { "node": ">=18" }
+}
