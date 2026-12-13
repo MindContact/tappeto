@@ -1,5 +1,7 @@
 # tappeto
 
+*[Italiano](README.it.md)*
+
 A stereo pad synth in plain JavaScript, as a tracker device: each note is
 a stack of detuned saw and square voices spread across the field, a sine sub
 and some air, through a resonant low-pass per side with its own envelope and
@@ -17,6 +19,10 @@ browser and in Node, where you can test and render offline. Born inside
 | Module | What it exports |
 |---|---|
 | `src/device.js` | the tracker device (default export) |
+| `src/voices.js` | `Voices`, `TICK_RATE`: the device played with several voices, outside a tracker. `setInstrument(fields)`, `setPreset(name)`, `configure(settings)`, `noteOn(note, velocity)`, `noteOff(note)`, `allNotesOff()`, `command(letter, param)`, `bend`, `gain`, `render(left, right, n)` |
+| `src/worklet.js` | the AudioWorklet processor `'tappeto'`: `Voices` behind a message port |
+| `src/node.js` | `createTappetoNode(ctx, { voices })`: loads the worklet, returns the node |
+| `src/editor.js` | the instrument editor for a host page (default export): `{ id, build(kit, instrument) }` |
 | `src/dsp.js` | the pieces it is built from: band-limited saw and square, a state-variable filter, an ADSR, noise |
 
 ## As a tracker device
@@ -51,6 +57,53 @@ synth.noteOff();
 | `volume` | 0–2 |
 
 Command `Hxy` on the note row plays a chord: the note, +x and +y semitones.
+
+## In a page
+
+`src/node.js` loads the worklet and gives back an `AudioWorkletNode` that
+plays the device with several voices, no tracker needed:
+
+```js
+import { createTappetoNode } from './tappeto/src/node.js';
+
+const ctx = new AudioContext();
+const node = await createTappetoNode(ctx, { voices: 8 });
+node.connect(ctx.destination);
+node.port.postMessage({ type: 'preset', name: 'Warm strings' });
+node.port.postMessage({ type: 'noteOn', note: 60, velocity: 0.9 });
+node.port.postMessage({ type: 'noteOff', note: 60 });
+```
+
+The messages: `instrument` (the fields of the table above), `preset`,
+`configure`, `noteOn`, `noteOff`, `allNotesOff`, `command`, `bend`, `gain`;
+they are listed at the top of `src/worklet.js`.
+
+Without a worklet (in Node, in a test, in your own processor) use `Voices`:
+
+```js
+import { Voices } from './tappeto/src/index.js';
+
+const voices = new Voices(48000, { voices: 8 });
+voices.setPreset('Warm strings');
+voices.noteOn(60);
+voices.render(left, right, 128);        // stereo, overwrites the buffers
+voices.noteOff(60);
+```
+
+## As a plugin
+
+A host that speaks Hexline's device interface takes two modules: the device
+(`src/device.js`, pure computation, for the audio thread) and the editor of
+its instrument (`src/editor.js`, DOM, for the page). The editor exports
+`{ id, build(kit, instrument) }`: `build` returns the controls, made with
+the `kit` the host passes (`kit.range`, `kit.select`, `kit.section`...,
+described in Hexline's `docs/devices.md`), so it carries no styles and no
+framework. In Hexline the two lines are:
+
+```js
+import pad from '../../lib/tappeto/src/device.js';     // src/devices/index.js
+import pad from '../../lib/tappeto/src/editor.js';     // src/devices/editors.js
+```
 
 ## Development
 

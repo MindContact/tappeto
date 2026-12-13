@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { device } from '../src/index.js';
-import { SR, play, checkDescriptor, checkPresets } from './contract.mjs';
+import { device, Voices } from '../src/index.js';
+import { SR, play, checkDescriptor, checkPresets, checkVoices } from './contract.mjs';
 
 test('the device follows the tracker contract', () => {
   checkDescriptor(device);
@@ -24,4 +24,14 @@ test('is stereo and H adds chord voices', () => {
   d.tick(57);
   d.command('H', 0x47);
   assert.equal(d.voices.filter((v) => v.env.active).length, 3, 'H only on the note row');
+});
+
+test('Voices plays it polyphonically, outside a tracker', () => {
+  checkVoices(Voices, device);
+});
+
+test('the editor builds controls with the kit it is given', async () => {
+  const editor = (await import('../src/editor.js')).default;
+  assert.equal(editor.id, device.id);
+  assert.equal(typeof editor.build, 'function');
 });
