@@ -117,3 +117,7 @@ npm run demo    # serve il repo su :8149, apri /examples/ (node tools/serve.mjs 
 ```
 
 La pagina in `examples/` suona una breve frase con ogni preset.
+
+## Licenza
+
+[MIT](LICENSE) © MindContact | Roberto Luttino

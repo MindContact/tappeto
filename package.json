@@ -16,6 +16,14 @@
     "test": "node --test test/",
     "demo": "node tools/serve.mjs 8149"
   },
+  "keywords": ["pad", "synth", "tracker", "audioworklet", "webaudio"],
   "author": "MindContact | Roberto Luttino",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MindContact/tappeto.git"
+  },
+  "homepage": "https://github.com/MindContact/tappeto#readme",
+  "bugs": "https://github.com/MindContact/tappeto/issues",
   "engines": { "node": ">=18" }
 }
