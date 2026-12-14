@@ -13,7 +13,7 @@
   },
   "files": ["src", "README.it.md"],
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/*.test.mjs",
     "demo": "node tools/serve.mjs 8149"
   },
   "keywords": ["pad", "synth", "tracker", "audioworklet", "webaudio"],
